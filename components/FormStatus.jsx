@@ -15,7 +15,7 @@ export default function FormStatus({ aksi, status, tanggalSelesai, tanggalBongka
         pilihan={[["BERLANGSUNG", "Berlangsung"], ["SELESAI", "Selesai"]]}
       />
       {nilai === "SELESAI" && (
-        <Field label="Tanggal selesai" name="tanggalSelesai" type="date" min={tanggalBongkar} defaultValue={tanggalSelesai} />
+        <Field label="Complete Date (Tanggal selesai)" name="tanggalSelesai" type="date" min={tanggalBongkar} defaultValue={tanggalSelesai} />
       )}
     </Form>
   );

@@ -1,15 +1,19 @@
 // Template cetak BAST (A4). Sesuaikan isi komponen ini dengan format resmi perusahaan.
-import { fBerat, fMuatan, fTanggal } from "@/lib/format";
+import { fBeratKapal, fMuatan, fTanggal } from "@/lib/format";
 
 export default function TemplateBast({ bast }) {
   const k = bast.kapal;
   const baris = [
-    ["Nama kapal", k.namaKapal],
-    ["Jenis muatan", fMuatan(k)],
-    ["Berat kotor", fBerat(k.beratKotor)],
-    ["Nama klien", k.namaKlien],
-    ["Tanggal bongkar", fTanggal(k.tanggalBongkar)],
-    ["Lokasi bongkar", k.lokasiBongkar],
+    ["Vessel (Nama kapal)", k.namaKapal],
+    ["Kind of Cargo (Jenis muatan)", fMuatan(k)],
+    ["Gross Weight (MT)", fBeratKapal(k)],
+    ["Client", k.namaKlien],
+    ["Commence Date", fTanggal(k.tanggalBongkar)],
+    ["Complete Date", fTanggal(k.tanggalSelesai)],
+    ["Discharge / Loading", k.metodeBongkar || "-"],
+    ["Location", k.lokasiBongkar],
+    ["No. SPK", k.noSpk || "-"],
+    ["Vendor", k.vendor || "-"],
   ];
   return (
     <article className="mx-auto max-w-[210mm] bg-white p-6 text-[11pt] leading-relaxed text-black shadow-sm sm:p-12 print:max-w-none print:p-0 print:shadow-none">

@@ -39,7 +39,7 @@ export default async function Dashboard({ searchParams }) {
           ["Total kegiatan kapal", semua.total],
           ["Sedang berlangsung", semua.BERLANGSUNG],
           ["Selesai", semua.SELESAI],
-          [`Berat kotor ${NAMA_BULAN[bulanIni - 1]} ${tahunIni}`, fBerat(bulan.berat)],
+          [`Gross weight ${NAMA_BULAN[bulanIni - 1]} ${tahunIni}`, fBerat(bulan.berat)],
         ]}
       />
       <section className="kartu mb-4">
@@ -55,7 +55,7 @@ export default async function Dashboard({ searchParams }) {
         <GrafikBulanan data={perBulan} />
       </section>
       <h2 className="mb-2 font-semibold">Kegiatan terbaru</h2>
-      {terbaru.length ? <TabelKapal data={terbaru} /> : <Kosong>Belum ada kegiatan.</Kosong>}
+      {terbaru.length ? <TabelKapal data={terbaru} ringkas /> : <Kosong>Belum ada kegiatan.</Kosong>}
     </>
   );
 }

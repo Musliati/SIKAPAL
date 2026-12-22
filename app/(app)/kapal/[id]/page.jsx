@@ -7,7 +7,7 @@ import { Judul, Kosong, Lencana, LencanaStatus, Tabel } from "@/components/Umum"
 import { hapusKapal, ubahStatus } from "@/lib/aksi";
 import { db } from "@/lib/db";
 import {
-  LABEL_KATEGORI, LABEL_STATUS, fBerat, fMuatan, fTanggal, fUkuran, fWaktu, keInputTanggal,
+  LABEL_KATEGORI, LABEL_STATUS, fBerat, fBeratKapal, fMuatan, fTanggal, fUkuran, fWaktu, keInputTanggal,
 } from "@/lib/format";
 import { idDari } from "@/lib/params";
 import { boleh } from "@/lib/peran";
@@ -33,14 +33,32 @@ export default async function DetailKapal({ params }) {
     ? await db.bast.findMany({ where: { kapalId: id }, include: { arsip: { select: { id: true } } }, orderBy: { id: "desc" } })
     : [];
 
-  const rincian = [
-    ["Jenis muatan", fMuatan(k)],
-    ["Berat kotor", fBerat(k.beratKotor)],
-    ["Nama klien", k.namaKlien],
-    ["Tanggal bongkar", fTanggal(k.tanggalBongkar)],
-    ["Lokasi bongkar", k.lokasiBongkar],
-    ["Tanggal selesai", fTanggal(k.tanggalSelesai)],
+  const rincianUtama = [
+    ["Vessel (Nama Kapal)", k.namaKapal],
+    ["Kind of Cargo (Jenis Muatan)", fMuatan(k)],
+    [
+      "Gross Weight (MT)",
+      k.beratKotor != null && k.keteranganBerat && fBeratKapal(k) === k.keteranganBerat
+        ? `${k.keteranganBerat} (${fBerat(k.beratKotor)})`
+        : fBeratKapal(k),
+    ],
+    ["Client", k.namaKlien],
+    ["Commence Date", fTanggal(k.tanggalBongkar)],
+    ["Complete Date", fTanggal(k.tanggalSelesai)],
+    ["Discharge / Loading", k.metodeBongkar || "-"],
+    ["Location", k.lokasiBongkar],
     ["Diinput oleh", `${k.dibuatOleh.nama}, ${fWaktu(k.createdAt)}`],
+  ];
+
+  const rincianAdmin = [
+    ["No. BAST", k.nomorBast || "-"],
+    ["No. SPK", k.noSpk || "-"],
+    ["Vendor", k.vendor || "-"],
+    ["Tgl BAST Diserahkan (Office)", fTanggal(k.tglBastDiserahkanOffice)],
+    ["Tgl BAST Diterima (Jetty)", fTanggal(k.tglBastDiterimaJetty)],
+    ["Tgl Diserahkan Logistik", fTanggal(k.tglDiserahkanLogistik)],
+    ["Tgl Diserahkan PIC", fTanggal(k.tglDiserahkanPic)],
+    ["Tgl Diterima Office", fTanggal(k.tglDiterimaOffice)],
   ];
 
   return (
@@ -65,21 +83,41 @@ export default async function DetailKapal({ params }) {
         {k.namaKapal}
       </Judul>
 
-      <section className="kartu">
-        <div className="mb-3 flex flex-wrap gap-2">
+      <section className="kartu space-y-5">
+        <div className="flex flex-wrap gap-2">
           <LencanaStatus status={k.status} />
           <Lencana warna={k.dokumentasi.length ? "hijau" : "abu"}>
             {k.dokumentasi.length ? "Sudah ada dokumentasi" : "Belum ada dokumentasi"}
           </Lencana>
         </div>
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          {rincian.map(([l, v]) => (
-            <div key={l}>
-              <dt className="text-slate-500">{l}</dt>
-              <dd className="font-medium">{v}</dd>
-            </div>
-          ))}
-        </dl>
+
+        <div>
+          <h2 className="mb-3 border-b border-slate-200 pb-1.5 text-sm font-semibold text-slate-800">
+            Informasi Kapal &amp; Muatan
+          </h2>
+          <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {rincianUtama.map(([l, v]) => (
+              <div key={l}>
+                <dt className="text-slate-500">{l}</dt>
+                <dd className="font-medium break-words">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div>
+          <h2 className="mb-3 border-b border-slate-200 pb-1.5 text-sm font-semibold text-slate-800">
+            Administrasi &amp; Serah Terima BAST
+          </h2>
+          <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {rincianAdmin.map(([l, v]) => (
+              <div key={l}>
+                <dt className="text-slate-500">{l}</dt>
+                <dd className="font-medium break-words">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       <section className="kartu space-y-3">

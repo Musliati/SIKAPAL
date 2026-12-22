@@ -25,13 +25,14 @@ export default async function DaftarBast({ searchParams }) {
       {data.length === 0 ? (
         <Kosong>Belum ada BAST.</Kosong>
       ) : (
-        <Tabel kepala={["Nomor BAST", "Tanggal", "Kapal", "Klien", "Status"]}>
+        <Tabel kepala={["No. BAST", "Tanggal", "Vessel", "Client", "Kind of Cargo", "Status"]}>
           {data.map((b) => (
             <tr key={b.id}>
               <td className="whitespace-nowrap"><Link className="tautan font-medium" href={`/bast/${b.id}`}>{b.nomorBast}</Link></td>
               <td className="whitespace-nowrap">{fTanggal(b.tanggalBast)}</td>
-              <td>{b.kapal.namaKapal}</td>
+              <td className="whitespace-nowrap">{b.kapal.namaKapal}</td>
               <td>{b.kapal.namaKlien}</td>
+              <td className="whitespace-nowrap">{b.kapal.jenisMuatan}</td>
               <td><Lencana warna={b.arsip ? "hijau" : "kuning"}>{b.arsip ? "Sudah diarsipkan" : "Belum diarsipkan"}</Lencana></td>
             </tr>
           ))}

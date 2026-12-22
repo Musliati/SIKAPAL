@@ -1,12 +1,22 @@
-import { fBerat, fMuatan, fTanggal } from "@/lib/format";
+import { fBeratKapal, fMuatan, fTanggalRingkas } from "@/lib/format";
 
 export default function RingkasanKapal({ kapal }) {
+  const detail = [
+    fMuatan(kapal),
+    fBeratKapal(kapal),
+    kapal.namaKlien,
+    fTanggalRingkas(kapal.tanggalBongkar),
+    kapal.tanggalSelesai ? `s.d. ${fTanggalRingkas(kapal.tanggalSelesai)}` : null,
+    kapal.metodeBongkar,
+    kapal.lokasiBongkar,
+    kapal.noSpk ? `SPK: ${kapal.noSpk}` : null,
+    kapal.vendor ? `Vendor: ${kapal.vendor}` : null,
+  ].filter(Boolean);
+
   return (
-    <div className="kartu mb-4 max-w-xl text-sm">
+    <div className="kartu mb-4 max-w-2xl text-sm">
       <p className="font-semibold">{kapal.namaKapal} (terisi otomatis)</p>
-      <p className="text-slate-600">
-        {fMuatan(kapal)} · {fBerat(kapal.beratKotor)} · {kapal.namaKlien} · {fTanggal(kapal.tanggalBongkar)} · {kapal.lokasiBongkar}
-      </p>
+      <p className="mt-0.5 text-slate-600">{detail.join(" · ")}</p>
     </div>
   );
 }

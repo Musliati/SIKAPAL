@@ -20,11 +20,21 @@ export default async function UbahKapal({ params }) {
         awal={{
           namaKapal: k.namaKapal,
           jenisMuatan: k.jenisMuatan,
-          jenisMuatanLain: k.jenisMuatanLain ?? "",
-          beratKotor: k.beratKotor.toString(),
+          beratKotor: k.beratKotor != null ? k.beratKotor.toString() : "",
+          keteranganBerat: k.keteranganBerat ?? "",
           namaKlien: k.namaKlien,
           tanggalBongkar: keInputTanggal(k.tanggalBongkar),
+          tanggalSelesai: keInputTanggal(k.tanggalSelesai),
+          metodeBongkar: k.metodeBongkar ?? "",
           lokasiBongkar: k.lokasiBongkar,
+          nomorBast: k.nomorBast ?? "",
+          noSpk: k.noSpk ?? "",
+          vendor: k.vendor ?? "",
+          tglBastDiserahkanOffice: keInputTanggal(k.tglBastDiserahkanOffice),
+          tglBastDiterimaJetty: keInputTanggal(k.tglBastDiterimaJetty),
+          tglDiserahkanLogistik: keInputTanggal(k.tglDiserahkanLogistik),
+          tglDiserahkanPic: keInputTanggal(k.tglDiserahkanPic),
+          tglDiterimaOffice: keInputTanggal(k.tglDiterimaOffice),
         }}
       />
     </>

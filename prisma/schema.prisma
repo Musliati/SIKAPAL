@@ -14,12 +14,6 @@ enum Role {
   SUPERVISOR_JETTY
 }
 
-enum JenisMuatan {
-  BATUBARA
-  FERONIKEL
-  LAINNYA
-}
-
 enum StatusBongkar {
   BERLANGSUNG
   SELESAI
@@ -47,19 +41,28 @@ model User {
 }
 
 model Kapal {
-  id             Int           @id @default(autoincrement())
-  namaKapal      String
-  jenisMuatan    JenisMuatan
-  jenisMuatanLain String?
-  beratKotor     Decimal       @db.Decimal(14, 3)
-  namaKlien      String
-  tanggalBongkar DateTime      @db.Date
-  lokasiBongkar  String
-  status         StatusBongkar @default(BERLANGSUNG)
-  tanggalSelesai DateTime?     @db.Date
-  dibuatOlehId   Int
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  id                      Int           @id @default(autoincrement())
+  namaKapal               String
+  jenisMuatan             String
+  beratKotor              Decimal?      @db.Decimal(14, 3)
+  keteranganBerat         String?
+  namaKlien               String
+  tanggalBongkar          DateTime      @db.Date
+  tanggalSelesai          DateTime?     @db.Date
+  metodeBongkar           String?
+  lokasiBongkar           String
+  nomorBast               String?
+  noSpk                   String?
+  vendor                  String?
+  tglBastDiserahkanOffice DateTime?     @db.Date
+  tglBastDiterimaJetty    DateTime?     @db.Date
+  tglDiserahkanLogistik   DateTime?     @db.Date
+  tglDiserahkanPic        DateTime?     @db.Date
+  tglDiterimaOffice       DateTime?     @db.Date
+  status                  StatusBongkar @default(BERLANGSUNG)
+  dibuatOlehId            Int
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
 
   dibuatOleh    User            @relation(fields: [dibuatOlehId], references: [id])
   riwayatStatus RiwayatStatus[]
@@ -69,6 +72,10 @@ model Kapal {
   @@index([tanggalBongkar])
   @@index([status])
   @@index([namaKapal])
+  @@index([namaKlien])
+  @@index([metodeBongkar])
+  @@index([nomorBast])
+  @@index([noSpk])
 }
 
 model RiwayatStatus {

@@ -46,7 +46,7 @@ export function Pesan({ hasil }) {
   );
 }
 
-export function Field({ label, name, jenis = "input", pilihan, children, ...props }) {
+export function Field({ label, name, jenis = "input", pilihan, keterangan, children, ...props }) {
   const galat = useContext(Konteks)[name];
   const umum = { name, className: "input mt-1", "aria-invalid": Boolean(galat), ...props };
   return (
@@ -61,6 +61,7 @@ export function Field({ label, name, jenis = "input", pilihan, children, ...prop
       ) : (
         <input {...umum} />
       )}
+      {keterangan && !galat && <span className="mt-1 block text-xs font-normal text-slate-500">{keterangan}</span>}
       {galat && <span className="mt-1 block text-xs font-normal text-red-700">{galat}</span>}
     </label>
   );

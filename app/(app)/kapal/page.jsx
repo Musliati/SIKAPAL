@@ -13,9 +13,22 @@ export default async function DaftarKapal({ searchParams }) {
   const sp = await searchParams;
   const q = satu(sp.q).trim().slice(0, 100);
   const status = ["BERLANGSUNG", "SELESAI"].includes(satu(sp.status)) ? satu(sp.status) : "";
+  const metode = ["JETTY", "SHIP TO SHIP", "STS & JETTY"].includes(satu(sp.metode)) ? satu(sp.metode) : "";
+  const cari = q ? { contains: q.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" } : null;
   const where = {
-    ...(q && { namaKapal: { contains: q.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" } }),
+    ...(cari && {
+      OR: [
+        { namaKapal: cari },
+        { namaKlien: cari },
+        { jenisMuatan: cari },
+        { lokasiBongkar: cari },
+        { nomorBast: cari },
+        { noSpk: cari },
+        { vendor: cari },
+      ],
+    }),
     ...(status && { status }),
+    ...(metode && { metodeBongkar: metode }),
   };
   const jumlah = await db.kapal.count({ where });
   const total = Math.max(1, Math.ceil(jumlah / PER_HALAMAN));
@@ -33,9 +46,21 @@ export default async function DaftarKapal({ searchParams }) {
       <Judul aksi={boleh(user.role, "kelolaKapal") && <Link href="/kapal/baru" className="btn-utama">Tambah Kapal</Link>}>
         Data Kapal
       </Judul>
-      <form className="mb-3 flex flex-col gap-2 sm:flex-row" action="/kapal">
-        <input name="q" defaultValue={q} placeholder="Cari nama kapal" aria-label="Cari nama kapal" className="input sm:max-w-xs" />
-        <select name="status" defaultValue={status} aria-label="Filter status" className="input sm:max-w-48">
+      <form className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap" action="/kapal">
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Cari vessel, klien, cargo, no. BAST / SPK, vendor..."
+          aria-label="Cari data kapal"
+          className="input sm:max-w-sm"
+        />
+        <select name="metode" defaultValue={metode} aria-label="Filter discharge/loading" className="input sm:max-w-44">
+          <option value="">Semua metode</option>
+          <option value="JETTY">JETTY</option>
+          <option value="SHIP TO SHIP">SHIP TO SHIP</option>
+          <option value="STS & JETTY">STS &amp; JETTY</option>
+        </select>
+        <select name="status" defaultValue={status} aria-label="Filter status" className="input sm:max-w-44">
           <option value="">Semua status</option>
           <option value="BERLANGSUNG">Berlangsung</option>
           <option value="SELESAI">Selesai</option>
@@ -43,14 +68,14 @@ export default async function DaftarKapal({ searchParams }) {
         <button className="btn-biasa">Cari</button>
       </form>
       {data.length ? (
-        <TabelKapal data={data} />
+        <TabelKapal data={data} mulai={(halaman - 1) * PER_HALAMAN + 1} />
       ) : (
-        <Kosong>{q || status ? "Tidak ada data yang cocok dengan pencarian." : "Belum ada data kapal."}</Kosong>
+        <Kosong>{q || status || metode ? "Tidak ada data yang cocok dengan pencarian." : "Belum ada data kapal."}</Kosong>
       )}
       <Halaman
         halaman={halaman}
         total={total}
-        buat={(h) => `/kapal?${new URLSearchParams({ q, status, halaman: String(h) })}`}
+        buat={(h) => `/kapal?${new URLSearchParams({ q, status, metode, halaman: String(h) })}`}
       />
     </>
   );

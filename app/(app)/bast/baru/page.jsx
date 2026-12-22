@@ -4,7 +4,7 @@ import RingkasanKapal from "@/components/RingkasanKapal";
 import { Judul, Kosong } from "@/components/Umum";
 import { simpanBast } from "@/lib/aksi";
 import { db } from "@/lib/db";
-import { fTanggal, hariIni } from "@/lib/format";
+import { fTanggalRingkas, hariIni } from "@/lib/format";
 import { angka } from "@/lib/params";
 import { wajibLogin } from "@/lib/sesi";
 
@@ -37,7 +37,9 @@ export default async function BastBaru({ searchParams }) {
             <select name="kapalId" required className="input mt-1">
               <option value="">Pilih...</option>
               {daftar.map((k) => (
-                <option key={k.id} value={k.id}>{k.namaKapal} - {fTanggal(k.tanggalBongkar)} - {k.namaKlien}</option>
+                <option key={k.id} value={k.id}>
+                  {k.namaKapal} - {fTanggalRingkas(k.tanggalBongkar)} - {k.namaKlien}{k.noSpk ? ` (${k.noSpk})` : ""}
+                </option>
               ))}
             </select>
           </label>

@@ -37,7 +37,7 @@ export default async function InfoBulanan({ searchParams }) {
       <KartuAngka
         data={[
           ["Jumlah kegiatan", r.total],
-          ["Total berat kotor", fBerat(r.berat)],
+          ["Total gross weight", fBerat(r.berat)],
           ["Berlangsung", r.BERLANGSUNG],
           ["Selesai", r.SELESAI],
         ]}
