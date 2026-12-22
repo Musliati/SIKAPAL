@@ -1,0 +1,145 @@
+// Generator "prisma-client-js" menghasilkan JavaScript. Generator baru "prisma-client"
+// menghasilkan file TypeScript, sedangkan proyek ini hanya memakai JavaScript.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN_JETTY
+  ADMIN_OPERASIONAL
+  SUPERVISOR_JETTY
+}
+
+enum JenisMuatan {
+  BATUBARA
+  FERONIKEL
+  LAINNYA
+}
+
+enum StatusBongkar {
+  BERLANGSUNG
+  SELESAI
+}
+
+enum KategoriDokumentasi {
+  FOTO_MUATAN
+  DOKUMEN_PENDUKUNG
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  username     String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  kapalDibuat        Kapal[]
+  riwayatStatus      RiwayatStatus[]
+  dokumentasiDiunggah Dokumentasi[]
+  bastDibuat         Bast[]
+  arsipDiunggah      ArsipBast[]
+}
+
+model Kapal {
+  id             Int           @id @default(autoincrement())
+  namaKapal      String
+  jenisMuatan    JenisMuatan
+  jenisMuatanLain String?
+  beratKotor     Decimal       @db.Decimal(14, 3)
+  namaKlien      String
+  tanggalBongkar DateTime      @db.Date
+  lokasiBongkar  String
+  status         StatusBongkar @default(BERLANGSUNG)
+  tanggalSelesai DateTime?     @db.Date
+  dibuatOlehId   Int
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  dibuatOleh    User            @relation(fields: [dibuatOlehId], references: [id])
+  riwayatStatus RiwayatStatus[]
+  dokumentasi   Dokumentasi[]
+  bast          Bast[]
+
+  @@index([tanggalBongkar])
+  @@index([status])
+  @@index([namaKapal])
+}
+
+model RiwayatStatus {
+  id           Int           @id @default(autoincrement())
+  kapalId      Int
+  statusLama   StatusBongkar
+  statusBaru   StatusBongkar
+  diubahOlehId Int
+  diubahPada   DateTime      @default(now())
+
+  kapal      Kapal @relation(fields: [kapalId], references: [id], onDelete: Cascade)
+  diubahOleh User  @relation(fields: [diubahOlehId], references: [id])
+
+  @@index([kapalId])
+}
+
+model Dokumentasi {
+  id             Int                 @id @default(autoincrement())
+  kapalId        Int
+  kategori       KategoriDokumentasi
+  namaFile       String
+  pathFile       String
+  mimeType       String
+  ukuran         Int
+  keterangan     String?
+  diunggahOlehId Int
+  createdAt      DateTime            @default(now())
+
+  kapal        Kapal @relation(fields: [kapalId], references: [id], onDelete: Cascade)
+  diunggahOleh User  @relation(fields: [diunggahOlehId], references: [id])
+
+  @@index([kapalId])
+}
+
+model Bast {
+  id               Int      @id @default(autoincrement())
+  nomorBast        String   @unique
+  kapalId          Int
+  tanggalBast      DateTime @db.Date
+  pihakMenyerahkan String
+  pihakMenerima    String
+  catatan          String?
+  dibuatOlehId     Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Restrict: kapal yang sudah memiliki BAST tidak bisa dihapus, juga di level database.
+  kapal      Kapal      @relation(fields: [kapalId], references: [id], onDelete: Restrict)
+  dibuatOleh User       @relation(fields: [dibuatOlehId], references: [id])
+  arsip      ArsipBast?
+
+  @@index([kapalId])
+}
+
+model ArsipBast {
+  id             Int      @id @default(autoincrement())
+  bastId         Int      @unique
+  namaFile       String
+  pathFile       String
+  mimeType       String
+  ukuran         Int
+  diunggahOlehId Int
+  createdAt      DateTime @default(now())
+
+  bast         Bast @relation(fields: [bastId], references: [id], onDelete: Cascade)
+  diunggahOleh User @relation(fields: [diunggahOlehId], references: [id])
+}
+
+// Penghitung nomor BAST per tahun, agar nomor tetap unik saat dibuat bersamaan
+// dan nomor BAST yang sudah dihapus tidak dipakai ulang.
+model NomorUrutBast {
+  tahun    Int @id
+  terakhir Int
+}

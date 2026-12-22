@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@utility btn {
+  @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium cursor-pointer disabled:cursor-wait disabled:opacity-60;
+}
+
+@layer components {
+  .input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-600 focus:outline-2 focus:outline-sky-600/30; }
+  .btn-utama { @apply btn bg-sky-700 text-white hover:bg-sky-800; }
+  .btn-biasa { @apply btn border border-slate-300 bg-white hover:bg-slate-50; }
+  .btn-bahaya { @apply btn border border-red-300 bg-white text-red-700 hover:bg-red-50; }
+  .kartu { @apply rounded-lg border border-slate-200 bg-white p-4; }
+  .tautan { @apply text-sky-700 underline-offset-2 hover:underline; }
+}
+
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: #fff !important; }
+}
